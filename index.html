@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpecForge — Free JSON &amp; cURL to TypeScript, Zod, Pydantic, Go, SQL &amp; Mock Generator</title>
+  <meta name="description" content="Convert raw JSON payloads or cURL commands into TypeScript interfaces, Zod schemas, Python Pydantic v2 models, Go structs, PostgreSQL DDL, JSON Schema, and mock data 100% locally in your browser.">
+  <meta name="keywords" content="json to typescript, json to zod, json to pydantic, json to go struct, json to sql, curl to typescript, json schema generator, mock json generator">
+  <link rel="canonical" href="https://ranxiang116-cmyk.github.io/specforge/">
+  <meta property="og:title" content="SpecForge — Instant Full-Stack Schema &amp; Mock Studio">
+  <meta property="og:description" content="100% client-side JSON &amp; cURL to TypeScript, Zod, Pydantic, Go, PostgreSQL &amp; JSON Schema converter. Zero uploads, zero tracking.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SpecForge",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "100% client-side converter from JSON or cURL to TypeScript, Zod, Python Pydantic v2, Go structs, PostgreSQL SQL, JSON Schema, and Mock JSON."
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182133;
+      --border: #263249;
+      --fg: #e6edf7;
+      --muted: #8ea0bc;
+      --acc: #3b82f6;
+      --acc-2: #10b981;
+      --danger: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 23, 0.92);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -.3px; }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--acc-2);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--fg);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: .15s;
+    }
+    .btn:hover { border-color: var(--acc); color: #fff; }
+    .btn.pri { background: var(--acc); border-color: var(--acc); color: #fff; }
+    .btn.pri:hover { background: #2563eb; }
+    .hero { padding: 24px 0 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+    .hero h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -.4px; }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; max-width: 720px; }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
+    .pane {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 540px;
+    }
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+    .input-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .input-meta input {
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px;
+      width: 140px;
+    }
+    textarea, pre {
+      margin: 0;
+      width: 100%;
+      flex: 1;
+      border: none;
+      background: var(--panel);
+      color: var(--fg);
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
+      resize: none;
+      outline: none;
+      overflow: auto;
+      tab-size: 2;
+    }
+    .err-bar {
+      display: none;
+      padding: 8px 14px;
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border-top: 1px solid rgba(239, 68, 68, 0.35);
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+    .curl-banner {
+      display: none;
+      padding: 6px 14px;
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+      border-bottom: 1px solid rgba(16, 185, 129, 0.25);
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 12px 0 36px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 15px; }
+    .card p { margin: 0; color: var(--muted); font-size: 13px; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 18px 0 30px;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a { color: #93c5fd; text-decoration: none; }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--acc-2);
+      color: #052e16;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: .2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <span>⚡ SpecForge</span>
+        <span class="badge">100% Local · Zero Upload</span>
+      </div>
+      <div class="nav-actions">
+        <button class="btn" type="button" onclick="loadPreset('order')">JSON Sample</button>
+        <button class="btn" type="button" onclick="loadPreset('curl')">cURL Sample</button>
+        <a class="btn pri" href="https://github.com/ranxiang116-cmyk/specforge" target="_blank" rel="noopener">★ GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1>JSON &amp; cURL → Full-Stack Schemas in One Click</h1>
+        <p>Paste any API JSON response or cURL snippet to instantly infer TypeScript, Zod, Python Pydantic v2, Go structs, PostgreSQL DDL, JSON Schema, and fresh mock payloads — completely offline inside your browser.</p>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="pane">
+        <div class="pane-head">
+          <strong style="font-size:13px">Input (JSON or cURL)</strong>
+          <div class="input-meta">
+            <label style="font-size:12px;color:var(--muted)">Root Name:</label>
+            <input id="rootName" value="OrderEvent" oninput="runConvert()">
+            <button class="btn" type="button" onclick="formatInput()">Format</button>
+            <button class="btn" type="button" onclick="$('rawInput').value='';runConvert()">Clear</button>
+          </div>
+        </div>
+        <textarea id="rawInput" spellcheck="false" oninput="runConvert()" placeholder="Paste raw JSON payload or a curl -X POST ... command here"></textarea>
+        <div id="errBar" class="err-bar"></div>
+      </div>
+
+      <div class="pane">
+        <div class="pane-head">
+          <div class="tabs" id="outTabs">
+            <button class="tab active" data-tab="typescript" onclick="setTab('typescript')">TypeScript</button>
+            <button class="tab" data-tab="zod" onclick="setTab('zod')">Zod</button>
+            <button class="tab" data-tab="pydantic" onclick="setTab('pydantic')">Pydantic v2</button>
+            <button class="tab" data-tab="golang" onclick="setTab('golang')">Go Struct</button>
+            <button class="tab" data-tab="sql" onclick="setTab('sql')">PostgreSQL</button>
+            <button class="tab" data-tab="jsonSchema" onclick="setTab('jsonSchema')">JSON Schema</button>
+            <button class="tab" data-tab="mock" onclick="setTab('mock')">Mock JSON</button>
+          </div>
+          <div class="nav-actions">
+            <button class="btn" type="button" id="btnRegen" style="display:none" onclick="regenMock()">🎲 New Mock</button>
+            <button class="btn" type="button" onclick="downloadCurrent()">Download</button>
+            <button class="btn pri" type="button" onclick="copyCurrent()">Copy</button>
+          </div>
+        </div>
+        <div id="curlBanner" class="curl-banner"></div>
+        <pre id="outCode"></pre>
+      </div>
+    </section>
+
+    <section class="info-grid">
+      <div class="card">
+        <h3>🔒 Safe for Production Payloads</h3>
+        <p>Every conversion runs strictly in client-side JavaScript. Sensitive tokens, customer records, and internal API payloads never leave your machine.</p>
+      </div>
+      <div class="card">
+        <h3>🧠 Smart Format &amp; Optional Inference</h3>
+        <p>Automatically detects UUIDs, ISO-8601 timestamps, emails, URLs, integers vs floats, and optional fields across heterogeneous JSON object arrays.</p>
+      </div>
+      <div class="card">
+        <h3>🚀 Paste cURL Directly from DevTools</h3>
+        <p>Copy any request as cURL from Chrome DevTools or Postman and paste it straight in — SpecForge extracts the HTTP method, URL, and JSON body automatically.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>SpecForge · MIT Open Source · Runs 100% client-side with zero telemetry.</span>
+      <span><a href="https://github.com/ranxiang116-cmyk/specforge/issues" target="_blank" rel="noopener">Request a Generator / Report Issue</a></span>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast">Copied!</div>
+
+  <script src="./engine.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    let currentTab = 'typescript';
+    let lastResult = null;
+    let mockSeed = 1;
+
+    const PRESETS = {
+      order: JSON.stringify({
+        id: '550e8400-e29b-41d4-a716-446655440000',
+        customerEmail: 'dev@example.com',
+        callbackUrl: 'https://api.example.com/webhooks/orders',
+        createdAt: '2026-12-17T10:30:00Z',
+        paid: true,
+        amountCents: 4900,
+        taxRate: 0.0825,
+        couponCode: null,
+        tags: ['priority', 'api'],
+        lineItems: [
+          { sku: 'PLAN-PRO', qty: 1, unitPrice: 49.0 },
+          { sku: 'ADDON-SEAT', qty: 2, unitPrice: 15.0, discountPct: 0.1 }
+        ]
+      }, null, 2),
+      curl: `curl -X POST 'https://api.example.com/v2/invoices' \\\n  -H 'Content-Type: application/json' \\\n  -H 'Authorization: Bearer sk_test_demo' \\\n  -d '{"invoiceId":"550e8400-e29b-41d4-a716-446655440001","email":"billing@example.com","totalUsd":129.5,"autoCharge":true,"dueDate":"2026-12-31T23:59:59Z"}'`
+    };
+
+    const EXT_MAP = {
+      typescript: 'ts',
+      zod: 'zod.ts',
+      pydantic: 'py',
+      golang: 'go',
+      sql: 'sql',
+      jsonSchema: 'schema.json',
+      mock: 'mock.json'
+    };
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('#outTabs .tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      $('btnRegen').style.display = tab === 'mock' ? 'inline-flex' : 'none';
+      renderOut();
+    }
+
+    function renderOut() {
+      if (!lastResult) { $('outCode').textContent = ''; return; }
+      $('outCode').textContent = lastResult[currentTab] || '';
+      const cb = $('curlBanner');
+      if (lastResult.sourceType === 'curl' && lastResult.curl) {
+        cb.style.display = 'block';
+        cb.textContent = `Parsed cURL → ${lastResult.curl.method} ${lastResult.curl.url}`;
+      } else {
+        cb.style.display = 'none';
+      }
+    }
+
+    function runConvert() {
+      const raw = $('rawInput').value;
+      const rootName = ($('rootName').value || 'ApiPayload').trim();
+      const errBar = $('errBar');
+      try {
+        lastResult = SpecForge.convertAll(raw, rootName);
+        errBar.style.display = 'none';
+        renderOut();
+      } catch (e) {
+        errBar.style.display = 'block';
+        errBar.textContent = e.message;
+      }
+    }
+
+    function formatInput() {
+      try {
+        const obj = JSON.parse($('rawInput').value);
+        $('rawInput').value = JSON.stringify(obj, null, 2);
+        runConvert();
+      } catch {
+        showToast('Only JSON can be auto-formatted');
+      }
+    }
+
+    function regenMock() {
+      try {
+        mockSeed += 5;
+        const parsed = SpecForge.parseInput($('rawInput').value);
+        lastResult.mock = SpecForge.generateMock(parsed.data, mockSeed);
+        renderOut();
+      } catch {}
+    }
+
+    async function copyCurrent() {
+      const txt = $('outCode').textContent;
+      if (!txt) return;
+      await navigator.clipboard.writeText(txt);
+      showToast('Copied to clipboard');
+    }
+
+    function downloadCurrent() {
+      const txt = $('outCode').textContent;
+      if (!txt) return;
+      const name = (($('rootName').value || 'schema').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_') || 'schema') + '.' + (EXT_MAP[currentTab] || 'txt');
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function loadPreset(key) {
+      $('rawInput').value = PRESETS[key] || PRESETS.order;
+      $('rootName').value = key === 'curl' ? 'CreateInvoice' : 'OrderEvent';
+      runConvert();
+    }
+
+    loadPreset('order');
+  </script>
+</body>
+</html>
